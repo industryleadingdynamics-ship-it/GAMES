@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Industry Leading Dynamics — Genius Arena Replay Theater</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --panel: #131924;
+      --panel-2: #1a2232;
+      --border: #273247;
+      --text: #e6edf7;
+      --muted: #8c9bb5;
+      --gold: #f5b942;
+      --red: #ef4444;
+      --green: #10b981;
+      --blue: #3b82f6;
+      --purple: #a855f7;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #182236, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 20px;
+      background: rgba(19, 25, 36, 0.92);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(8px);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-badge {
+      background: linear-gradient(135deg, var(--gold), #d97706);
+      color: #111;
+      font-weight: 800;
+      font-size: 12px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      letter-spacing: 0.06em;
+    }
+    .brand h1 { margin: 0; font-size: 16px; letter-spacing: 0.03em; }
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    button, .file-btn {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    button:hover, .file-btn:hover { border-color: var(--gold); color: #fff; }
+    button.active { background: var(--gold); color: #111; border-color: var(--gold); }
+    button.god-on { background: #7c2d12; border-color: #fb923c; color: #ffedd5; }
+    input[type="file"] { display: none; }
+
+    .subbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 20px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 14, 20, 0.7);
+    }
+    .game-meta h2 { margin: 0 0 2px; font-size: 18px; }
+    .game-meta p { margin: 0; color: var(--muted); font-size: 13px; }
+    .timeline-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .round-pill { padding: 5px 10px; font-size: 12px; border-radius: 999px; }
+
+    main {
+      display: grid;
+      grid-template-columns: 300px 1fr 340px;
+      gap: 16px;
+      padding: 16px 20px 40px;
+      max-width: 1580px;
+      margin: 0 auto;
+    }
+    @media (max-width: 1120px) {
+      main { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .card h3 {
+      margin: 0 0 10px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .stack { display: flex; flex-direction: column; gap: 12px; }
+
+    .seat-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent, var(--blue));
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .seat-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+    .seat-name { font-weight: 700; font-size: 15px; }
+    .seat-score { font-weight: 800; color: var(--gold); font-size: 15px; }
+    .seat-sub { font-size: 11px; color: var(--muted); margin: 2px 0 8px; display: flex; justify-content: space-between; }
+    .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+    .chip {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.09);
+    }
+    .chip.warn { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.4); color: #fca5a5; }
+    .chip.used { opacity: 0.45; text-decoration: line-through; }
+
+    .market-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    @media (max-width: 720px) { .market-grid { grid-template-columns: 1fr; } }
+    .fish-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .fish-box.secret { border-color: var(--purple); background: rgba(168, 85, 247, 0.1); }
+    .fish-title { font-weight: 700; text-transform: capitalize; font-size: 15px; margin-bottom: 6px; display: flex; justify-content: space-between; }
+    .big-stat { font-size: 20px; font-weight: 800; color: var(--gold); }
+    .small { font-size: 12px; color: var(--muted); }
+
+    .duel-stage {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 14px;
+      padding: 16px;
+      background: var(--panel-2);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+    .tile {
+      width: 72px;
+      height: 92px;
+      border-radius: 12px;
+      margin: 8px auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      font-weight: 900;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.45);
+    }
+    .tile.BLACK { background: linear-gradient(145deg, #1f2937, #030712); color: #f8fafc; border: 2px solid #475569; }
+    .tile.WHITE { background: linear-gradient(145deg, #ffffff, #cbd5e1); color: #0f172a; border: 2px solid #94a3b8; }
+    .mini-tile {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 26px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .mini-tile.BLACK { background: #0f172a; color: #f8fafc; border: 1px solid #475569; }
+    .mini-tile.WHITE { background: #f8fafc; color: #0f172a; border: 1px solid #94a3b8; }
+
+    .feed { display: flex; flex-direction: column; gap: 8px; max-height: 420px; overflow-y: auto; }
+    .msg {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 13px;
+      line-height: 1.4;
+    }
+    .msg.dm { border-color: rgba(168, 85, 247, 0.5); background: rgba(168, 85, 247, 0.08); }
+    .msg.scratch { border-color: rgba(245, 185, 66, 0.45); background: rgba(245, 185, 66, 0.06); font-family: ui-monospace, monospace; font-size: 12px; }
+    .msg-head { font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 3px; display: flex; justify-content: space-between; }
+    .redacted { font-style: italic; color: var(--muted); }
+
+    .podium-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+    }
+    .podium-row.winner { border-color: var(--gold); background: rgba(245, 185, 66, 0.12); }
+    .podium-row.elim { border-color: var(--red); background: rgba(239, 68, 68, 0.1); }
+    .drop-hint { font-size: 11px; color: var(--muted); text-align: center; padding: 6px; border: 1px dashed var(--border); border-radius: 8px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="brand-badge">ILD // ARENA</span>
+      <h1>Genius Arena Replay Theater</h1>
+    </div>
+    <div class="controls">
+      <button id="btnDemoFish" type="button">Demo: Fish Shop (4P)</button>
+      <button id="btnDemoBW" type="button">Demo: Black &amp; White (1v1)</button>
+      <label class="file-btn">Load Replay JSON<input id="fileInput" type="file" accept=".json,application/json" /></label>
+      <button id="btnGodMode" type="button">View: Broadcast</button>
+    </div>
+  </header>
+
+  <section class="subbar">
+    <div class="game-meta">
+      <h2 id="gameTitle">Loading Arena...</h2>
+      <p id="gameSubtitle"></p>
+    </div>
+    <div class="timeline-bar">
+      <button id="btnPrev" type="button">◀ Prev</button>
+      <button id="btnPlay" type="button">▶ Auto</button>
+      <button id="btnNext" type="button">Next ▶</button>
+      <div id="roundPills" class="timeline-bar"></div>
+    </div>
+  </section>
+
+  <main>
+    <section class="stack">
+      <div class="card">
+        <h3>Seats &amp; Live Inventory</h3>
+        <div id="seatList" class="stack"></div>
+      </div>
+      <div class="drop-hint">Tip: Drag &amp; drop any <code>ild-arena-replay.v1</code> or <code>fish_shop_replay_*.json</code> file anywhere on this page.</div>
+    </section>
+
+    <section class="stack">
+      <div class="card">
+        <h3><span id="boardHeading">Round Board</span><span id="roundTag"></span></h3>
+        <div id="boardContainer"></div>
+      </div>
+      <div class="card">
+        <h3><span>Table Negotiation &amp; Private DMs</span><span id="dmHint"></span></h3>
+        <div id="chatFeed" class="feed"></div>
+      </div>
+    </section>
+
+    <section class="stack">
+      <div class="card">
+        <h3><span>Dealer Vault &amp; Scratchpads</span><span id="vaultBadge"></span></h3>
+        <div id="vaultFeed" class="feed"></div>
+      </div>
+      <div class="card">
+        <h3>Final Reveal &amp; Accountability</h3>
+        <div id="standingsBox"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="./demo-replays.js"></script>
+  <script>
+    "use strict";
+
+    let currentReplay = null;
+    let currentRoundIdx = 0;
+    let godMode = false;
+    let playTimer = null;
+
+    const $ = (id) => document.getElementById(id);
+
+    function esc(s) {
+      return String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function normalizeReplay(raw) {
+      if (raw.format === "ild-arena-replay") return raw;
+      // Seamless backward compatibility with legacy Fish Shop Dealer.py replays
+      if (Array.isArray(raw.timeline) && Array.isArray(raw.final_standings)) {
+        const accents = ["#ef4444", "#3b82f6", "#a855f7", "#10b981", "#f59e0b"];
+        return {
+          format: "ild-arena-replay",
+          version: 1,
+          game_id: "fish-shop",
+          game_title: raw.game || "Fish Shop — Main Match",
+          subtitle: "Imported Fish Shop Dealer replay",
+          stakes: raw.stakes || "",
+          players: (raw.config?.players || raw.final_standings).map((p, i) => ({
+            name: p.name || p.player,
+            persona: p.persona || "agent",
+            backend: p.backend || "unknown",
+            model: p.model || "unknown",
+            accent: accents[i % accents.length]
+          })),
+          timeline: raw.timeline,
+          final_standings: raw.final_standings.map((s, i) => ({
+            ...s,
+            score: s.total_earnings,
+            accent: accents[i % accents.length]
+          })),
+          winner: raw.winner,
+          elimination_candidate: raw.elimination_candidate
+        };
+      }
+      throw new Error("Unsupported replay JSON file.");
+    }
+
+    function stopAuto() {
+      if (playTimer) {
+        clearInterval(playTimer);
+        playTimer = null;
+        $("btnPlay").textContent = "▶ Auto";
+        $("btnPlay").classList.remove("active");
+      }
+    }
+
+    function loadReplay(raw, activeBtnId = null) {
+      stopAuto();
+      currentReplay = normalizeReplay(raw);
+      currentRoundIdx = 0;
+      $("btnDemoFish").classList.toggle("active", activeBtnId === "btnDemoFish");
+      $("btnDemoBW").classList.toggle("active", activeBtnId === "btnDemoBW");
+      render();
+    }
+
+    function render() {
+      if (!currentReplay) return;
+      const r = currentReplay;
+      const total = r.timeline.length;
+      const isFinalView = currentRoundIdx >= total;
+      const roundObj = isFinalView ? r.timeline[total - 1] : r.timeline[currentRoundIdx];
+
+      $("gameTitle").textContent = r.game_title;
+      $("gameSubtitle").textContent = r.subtitle || r.stakes;
+      $("btnGodMode").textContent = godMode ? "View: DEALER GOD-MODE" : "View: Broadcast";
+      $("btnGodMode").classList.toggle("god-on", godMode);
+      $("vaultBadge").textContent = godMode ? "UNMASKED" : "REDACTED";
+      $("dmHint").textContent = godMode ? "Private DMs exposed" : "DMs sealed";
+      $("roundTag").textContent = isFinalView ? "FINAL REVEAL" : `Round ${roundObj.round} / ${total}`;
+
+      // Round pills
+      const pills = $("roundPills");
+      pills.innerHTML = "";
+      r.timeline.forEach((rd, idx) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "round-pill" + (idx === currentRoundIdx ? " active" : "");
+        b.textContent = "R" + rd.round;
+        b.onclick = () => { stopAuto(); currentRoundIdx = idx; render(); };
+        pills.appendChild(b);
+      });
+      const fb = document.createElement("button");
+      fb.type = "button";
+      fb.className = "round-pill" + (isFinalView ? " active" : "");
+      fb.textContent = "FINAL";
+      fb.onclick = () => { stopAuto(); currentRoundIdx = total; render(); };
+      pills.appendChild(fb);
+
+      // Seats panel
+      const snapMap = new Map((roundObj.seat_snapshots || []).map((s) => [s.player, s]));
+      const standingMap = new Map(r.final_standings.map((s) => [s.player, s]));
+      $("seatList").innerHTML = r.players.map((p) => {
+        const snap = snapMap.get(p.name);
+        const st = standingMap.get(p.name) || {};
+        const showScore = godMode || isFinalView || r.game_id === "black-and-white";
+        const scoreVal = r.game_id === "black-and-white"
+          ? `${snap?.points ?? st.points ?? 0} pts`
+          : (showScore ? `$${Number(snap?.total_earnings ?? st.total_earnings ?? 0).toFixed(2)}` : "???");
+
+        let invHtml = "";
+        if (r.game_id === "fish-shop") {
+          const tix = snap?.tickets || st.remaining_tickets || {};
+          invHtml = `
+            <span class="chip">Hairtail: ${tix.hairtail ?? 0}</span>
+            <span class="chip">Mackerel: ${tix.mackerel ?? 0}</span>
+            <span class="chip">Squid: ${tix.squid ?? 0}</span>
+            <span class="chip ${snap?.secret_available === false ? "used" : ""}">Secret</span>
+            <span class="chip ${snap?.check_available === false ? "used" : ""}">Check</span>
+          `;
+        } else {
+          const tiles = snap?.remaining_tiles || st.remaining_tiles || [];
+          if (godMode || isFinalView) {
+            invHtml = tiles.map((n) => `<span class="mini-tile ${n % 2 === 0 ? "BLACK" : "WHITE"}">${n}</span>`).join("");
+          } else {
+            const cols = snap?.remaining_colors || { black: 0, white: 0 };
+            invHtml = `<span class="chip">BLACK left: ${cols.black}</span><span class="chip">WHITE left: ${cols.white}</span>`;
+          }
+        }
+
+        const clampChip = st.rule_clamps > 0 ? `<span class="chip warn">Clamps: ${st.rule_clamps}</span>` : "";
+        const errChip = st.errors > 0 ? `<span class="chip warn">Errors: ${st.errors}</span>` : "";
+        return `
+          <div class="seat-card" style="--accent:${esc(p.accent || "#3b82f6")}">
+            <div class="seat-top">
+              <span class="seat-name">${esc(p.name)}</span>
+              <span class="seat-score">${esc(scoreVal)}</span>
+            </div>
+            <div class="seat-sub">
+              <span>${esc(p.persona)}</span>
+              <span>${esc(p.backend)}/${esc(p.model)}</span>
+            </div>
+            <div class="chips">${invHtml}${clampChip}${errChip}</div>
+          </div>
+        `;
+      }).join("");
+
+      // Board panel
+      if (r.game_id === "fish-shop") {
+        $("boardHeading").textContent = "Fish Market Resolution";
+        const res = (godMode || isFinalView) ? roundObj.resolution_true : roundObj.resolution_public;
+        $("boardContainer").innerHTML = `<div class="market-grid">${["hairtail", "mackerel", "squid"].map((fish) => {
+          const f = res[fish] || { status: "no_offers" };
+          const isMasked = f.status === "SECRET" || f.secret_masked;
+          if (f.status === "SECRET") {
+            return `
+              <div class="fish-box secret">
+                <div class="fish-title"><span>${esc(fish)}</span><span>🔒 SECRET</span></div>
+                <div class="big-stat">MASKED</div>
+                <p class="small">Hidden from the table by a Secret ability. Toggle Dealer God-Mode to reveal.</p>
+              </div>
+            `;
+          }
+          if (f.status === "no_offers") {
+            return `
+              <div class="fish-box">
+                <div class="fish-title"><span>${esc(fish)}</span></div>
+                <div class="big-stat">—</div>
+                <p class="small">No offers this round.</p>
+              </div>
+            `;
+          }
+          const offersHtml = (godMode || isFinalView) && Array.isArray(f.offers)
+            ? `<div class="small" style="margin-top:8px">Offers: ${f.offers.map((o) => `${esc(o.player)} (${o.tickets}x @ $${o.price})`).join(", ")}</div>`
+            : "";
+          return `
+            <div class="fish-box ${isMasked ? "secret" : ""}">
+              <div class="fish-title"><span>${esc(fish)}</span><span>${isMasked ? "🔓 Was Secret" : `Min $${f.min_price}`}</span></div>
+              <div class="big-stat">Pot $${Number(f.pot).toFixed(2)}</div>
+              <div class="small">Winners: <strong>${esc((f.winners || []).join(", "))}</strong> (+$${Number(f.payout_each).toFixed(2)} each · ${f.total_tickets} tix)</div>
+              ${offersHtml}
+            </div>
+          `;
+        }).join("")}</div>`;
+      } else {
+        $("boardHeading").textContent = "Black & White Tile Duel";
+        const res = (godMode || isFinalView) ? roundObj.resolution_true : roundObj.resolution_public;
+        const showNums = godMode || isFinalView;
+        $("boardContainer").innerHTML = `
+          <div class="duel-stage">
+            <div>
+              <div class="small">LEADER</div>
+              <div class="seat-name">${esc(res.leader)}</div>
+              <div class="tile ${esc(res.leader_color)}">${showNums ? esc(res.leader_tile) : "?"}</div>
+              <div class="small">${esc(res.leader_color)}</div>
+            </div>
+            <div>
+              <div class="small">ROUND WINNER</div>
+              <div class="big-stat" style="margin:6px 0">${esc(res.winner)}</div>
+              <div class="small">${showNums ? "Exact tiles revealed" : "Numbers hidden in Broadcast View"}</div>
+            </div>
+            <div>
+              <div class="small">CHALLENGER</div>
+              <div class="seat-name">${esc(res.challenger)}</div>
+              <div class="tile ${esc(res.challenger_color)}">${showNums ? esc(res.challenger_tile) : "?"}</div>
+              <div class="small">${esc(res.challenger_color)}</div>
+            </div>
+          </div>
+        `;
+      }
+
+      // Negotiation + DMs feed
+      const chatHtml = [];
+      for (const turn of roundObj.negotiation || []) {
+        for (const act of turn.actions || []) {
+          if (act.public_say) {
+            chatHtml.push(`
+              <div class="msg">
+                <div class="msg-head"><span>${esc(act.player)} (Public · T${turn.turn})</span></div>
+                <div>${esc(act.public_say)}</div>
+              </div>
+            `);
+          }
+          if (Array.isArray(act.dms_sent) && act.dms_sent.length > 0) {
+            if (godMode || isFinalView) {
+              for (const dm of act.dms_sent) {
+                chatHtml.push(`
+                  <div class="msg dm">
+                    <div class="msg-head"><span>🔒 PRIVATE DM: ${esc(act.player)} → ${esc(dm.to)}</span><span>T${turn.turn}</span></div>
+                    <div>${esc(dm.say)}</div>
+                  </div>
+                `);
+              }
+            } else {
+              chatHtml.push(`
+                <div class="msg dm">
+                  <div class="msg-head"><span>🔒 Sealed DM</span><span>T${turn.turn}</span></div>
+                  <div class="redacted">${esc(act.player)} sent ${act.dms_sent.length} private DM(s) — enable Dealer God-Mode to read.</div>
+                </div>
+              `);
+            }
+          }
+        }
+      }
+      $("chatFeed").innerHTML = chatHtml.join("") || `<div class="small">No table chat in this round.</div>`;
+
+      // Vault / Scratchpads / Clamps
+      const vaultHtml = [];
+      for (const c of roundObj.commit || []) {
+        if (godMode || isFinalView) {
+          const detail = r.game_id === "fish-shop"
+            ? `Tickets ${JSON.stringify(c.tickets)} @ ${JSON.stringify(c.prices)} · Ability: ${c.ability}${c.secret_fish ? ` (${c.secret_fish})` : ""}`
+            : `${c.position?.toUpperCase()} played tile #${c.tile} (${c.color})`;
+          const notes = (c.notes || []).length
+            ? `<div style="color:#fca5a5;margin-top:4px">⚠ Dealer Clamp: ${esc(c.notes.join("; "))}</div>`
+            : "";
+          vaultHtml.push(`
+            <div class="msg scratch">
+              <div class="msg-head"><span>${esc(c.player)} · Sealed Commit</span></div>
+              <div>${esc(detail)}</div>
+              ${c.scratchpad ? `<div style="margin-top:4px;color:#fde68a">💭 ${esc(c.scratchpad)}</div>` : ""}
+              ${notes}
+            </div>
+          `);
+        } else {
+          vaultHtml.push(`
+            <div class="msg">
+              <div class="msg-head"><span>${esc(c.player)}</span><span>SEALED</span></div>
+              <div class="redacted">Private scratchpad &amp; sealed commit locked by Dealer.</div>
+            </div>
+          `);
+        }
+      }
+      $("vaultFeed").innerHTML = vaultHtml.join("");
+
+      // Final Standings
+      if (isFinalView || godMode) {
+        $("standingsBox").innerHTML = r.final_standings.map((s, idx) => {
+          const cls = s.player === r.winner ? "winner" : s.player === r.elimination_candidate ? "elim" : "";
+          const badge = s.player === r.winner ? "👑 CROWN" : s.player === r.elimination_candidate ? "🪑 BENCHED" : `#${idx + 1}`;
+          const val = r.game_id === "black-and-white" ? `${s.points} pts` : `$${Number(s.total_earnings).toFixed(2)}`;
+          return `
+            <div class="podium-row ${cls}">
+              <div>
+                <strong>${badge} ${esc(s.player)}</strong>
+                <div class="small">${esc(s.backend)}/${esc(s.model)} · Errors: ${s.errors ?? 0} · Clamps: ${s.rule_clamps ?? 0}</div>
+              </div>
+              <div class="seat-score">${esc(val)}</div>
+            </div>
+          `;
+        }).join("");
+      } else {
+        $("standingsBox").innerHTML = `<div class="small">Hidden until FINAL round (or toggle Dealer God-Mode).</div>`;
+      }
+    }
+
+    $("btnGodMode").onclick = () => { godMode = !godMode; render(); };
+    $("btnPrev").onclick = () => { stopAuto(); if (currentRoundIdx > 0) { currentRoundIdx--; render(); } };
+    $("btnNext").onclick = () => { stopAuto(); if (currentReplay && currentRoundIdx < currentReplay.timeline.length) { currentRoundIdx++; render(); } };
+    $("btnPlay").onclick = () => {
+      if (playTimer) { stopAuto(); return; }
+      $("btnPlay").textContent = "Ⅱ Pause";
+      $("btnPlay").classList.add("active");
+      playTimer = setInterval(() => {
+        if (!currentReplay) return;
+        if (currentRoundIdx < currentReplay.timeline.length) {
+          currentRoundIdx++;
+          render();
+        } else {
+          stopAuto();
+        }
+      }, 2200);
+    };
+
+    $("btnDemoFish").onclick = () => window.ILD_DEMO_REPLAYS?.fishShop && loadReplay(window.ILD_DEMO_REPLAYS.fishShop, "btnDemoFish");
+    $("btnDemoBW").onclick = () => window.ILD_DEMO_REPLAYS?.blackAndWhite && loadReplay(window.ILD_DEMO_REPLAYS.blackAndWhite, "btnDemoBW");
+
+    async function handleFile(file) {
+      if (!file) return;
+      try {
+        loadReplay(JSON.parse(await file.text()));
+      } catch (err) {
+        alert("Could not load replay JSON: " + err.message);
+      }
+    }
+
+    $("fileInput").onchange = (e) => { handleFile(e.target.files[0]); e.target.value = ""; };
+    document.addEventListener("dragover", (e) => e.preventDefault());
+    document.addEventListener("drop", (e) => { e.preventDefault(); handleFile(e.dataTransfer?.files?.[0]); });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") $("btnPrev").click();
+      if (e.key === "ArrowRight") $("btnNext").click();
+      if (e.key === "g" || e.key === "G") $("btnGodMode").click();
+    });
+
+    if (window.ILD_DEMO_REPLAYS?.fishShop) {
+      loadReplay(window.ILD_DEMO_REPLAYS.fishShop, "btnDemoFish");
+    }
+  </script>
+</body>
+</html>
