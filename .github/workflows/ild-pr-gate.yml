@@ -1,0 +1,43 @@
+name: ILD PR Gate (Parallax + Hygiene + Build)
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  pr-gate:
+    name: ILD PR Gate (Parallax + Hygiene + Build)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run Parallax Math & Public Hygiene Gate
+        run: node scripts/pr-gate.mjs .
+
+      - name: Run project tests (if package.json defines test)
+        run: |
+          if [ -f package.json ] && node -e "const p=require('./package.json'); process.exit(p.scripts && p.scripts.test ? 0 : 1)"; then
+            npm ci || npm install
+            npm test
+          else
+            echo "No package.json test script found; skipping npm test."
+          fi
+
+      - name: Run project build (if package.json defines build)
+        run: |
+          if [ -f package.json ] && node -e "const p=require('./package.json'); process.exit(p.scripts && p.scripts.build ? 0 : 1)"; then
+            npm run build
+          else
+            echo "No package.json build script found; skipping npm build."
+          fi
